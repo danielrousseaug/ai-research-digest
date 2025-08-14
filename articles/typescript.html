@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Power of TypeScript - AI Research Digest</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="site-title"><a href="../index.html">AI Research Digest</a></h1>
+                <p class="site-description">In-depth explanations of new AI concepts, tools, and research, with a focus on practical understanding.</p>
+            </div>
+            <nav class="nav">
+                <a href="../index.html" class="nav-link">← Back to Home</a>
+                <a href="../about.html" class="nav-link">About</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <article class="article">
+                <header class="article-header">
+                    <div class="article-meta">
+                        <time class="article-date">August 10, 2025</time>
+                        <span class="article-category">TypeScript</span>
+                    </div>
+                    <h1 class="article-title">The Power of TypeScript</h1>
+                </header>
+                
+                <div class="article-content">
+                    <p class="lead">TypeScript has revolutionized JavaScript development by adding static type checking. Here's why you should consider adopting it for your next project.</p>
+
+<h2>Better Developer Experience</h2>
+
+<p>With TypeScript, you get excellent IDE support with autocompletion, refactoring tools, and real-time error detection. This dramatically improves productivity and reduces the time spent debugging.</p>
+
+<p>Modern editors like VS Code provide incredible support for TypeScript, including:</p>
+<ul>
+<li>Intelligent code completion</li>
+<li>Inline error detection</li>
+<li>Automatic imports</li>
+<li>Powerful refactoring tools</li>
+<li>Go-to-definition navigation</li>
+</ul>
+
+<h2>Catch Errors Early</h2>
+
+<p>Type checking catches errors at compile time rather than runtime, leading to more robust applications. This is especially valuable in large codebases where runtime errors can be difficult to track down.</p>
+
+<pre><code class="language-typescript">// TypeScript will catch this error at compile time
+interface User {
+    id: number;
+    name: string;
+    email: string;
+}
+
+function greetUser(user: User): string {
+    return `Hello, ${user.name}!`;
+}
+
+// This will cause a TypeScript error
+greetUser({ id: 1, name: "John" }); // Missing 'email' property</code></pre>
+
+<h2>Enhanced Code Documentation</h2>
+
+<p>Types serve as living documentation for your code. Instead of guessing what parameters a function expects, the type system tells you exactly what's required.</p>
+
+<pre><code class="language-typescript">// The types make it clear what this function does
+interface CreateUserRequest {
+    name: string;
+    email: string;
+    age?: number; // Optional property
+}
+
+interface CreateUserResponse {
+    id: number;
+    user: User;
+    created: Date;
+}
+
+async function createUser(
+    request: CreateUserRequest
+): Promise<CreateUserResponse> {
+    // Implementation here
+}</code></pre>
+
+<h2>Better Refactoring Support</h2>
+
+<p>When you need to change interfaces or function signatures, TypeScript helps you find all the places that need to be updated. This makes large refactoring operations much safer and more confident.</p>
+
+<h2>Gradual Adoption</h2>
+
+<p>One of TypeScript's greatest strengths is that you can adopt it gradually. You can start by renaming your <code>.js</code> files to <code>.ts</code> and add types incrementally over time.</p>
+
+<pre><code class="language-typescript">// Start with any types and gradually make them more specific
+let userData: any = fetchUserData();
+
+// Later, create proper interfaces
+interface UserData {
+    id: number;
+    profile: UserProfile;
+    preferences: UserPreferences;
+}
+
+let userData: UserData = fetchUserData();</code></pre>
+
+<h2>Modern JavaScript Features</h2>
+
+<p>TypeScript includes all the latest JavaScript features and often supports new features before they're available in browsers. You get the best of both worlds: modern syntax and type safety.</p>
+
+<h2>Getting Started</h2>
+
+<p>Adding TypeScript to an existing project is straightforward:</p>
+
+<pre><code class="language-bash"># Install TypeScript
+npm install -D typescript @types/node
+
+# Initialize TypeScript config
+npx tsc --init
+
+# Start converting files
+mv src/index.js src/index.ts</code></pre>
+
+<h2>Conclusion</h2>
+
+<p>TypeScript isn't just a trend—it's become the standard for professional JavaScript development. The initial learning curve pays off quickly with improved code quality, better tooling, and increased confidence when making changes.</p>
+
+<p>Whether you're working on a small personal project or a large enterprise application, TypeScript's benefits make it worth the investment.</p>
+                </div>
+            </article>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; Daniel Rousseau.</p>
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</body>
+</html>

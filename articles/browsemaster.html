@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BrowseMaster: Programmatic Browsing Meets Agent Reasoning - AI Research Digest</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="site-title"><a href="../index.html">AI Research Digest</a></h1>
+                <p class="site-description">In-depth explanations of new AI concepts, tools, and research, with a focus on practical understanding.</p>
+            </div>
+            <nav class="nav">
+                <a href="../index.html" class="nav-link">← Back to Home</a>
+                <a href="../about.html" class="nav-link">About</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <article class="article">
+                <header class="article-header">
+                    <div class="article-meta">
+                        <time class="article-date">August 13, 2025</time>
+                        <span class="article-category">AI Research</span>
+                    </div>
+                    <h1 class="article-title">BrowseMaster: Programmatic Browsing Meets Agent Reasoning</h1>
+                </header>
+                
+                <div class="article-content">
+                    <p class="lead"><strong>TL;DR:</strong> BrowseMaster is a web-research agent that splits brains and hands: a <em>Planner</em> does long-horizon reasoning, while an <em>Executor</em> runs fast, programmatic web tools in a stateful sandbox. That separation lets it search broadly (lots of pages, in parallel) without derailing reasoning (the planner only sees distilled evidence). On tough browsing benchmarks, it posts new SOTA-ish numbers for open source. More importantly, it shows a design pattern you can steal today: keep your reasoning model's context clean, do heavy lifting in code, and feed back only compact evidence.</p>
+
+<h2>Why this paper matters</h2>
+
+<p>Most "deep research" agents stall for the same two reasons:</p>
+
+<ol>
+<li><strong>Breadth</strong>: Web search via one-query-at-a-time prompts is slow and coverage-poor. You miss sources.</li>
+<li><strong>Depth</strong>: Raw page dumps explode context and derail multi-step reasoning. You forget the thread.</li>
+</ol>
+
+<p>BrowseMaster reframes the pipeline around two cooperating agents (Planner ↔ Executor) and a programmatic tool layer. That combo is the key: reason with structure, act with code.</p>
+
+<p>The claim is that this design scales both axes at once: you can fan out to many sources and keep an organized, long-horizon chain of thought.</p>
+
+<h2>The core idea in one picture (well, a mental one)</h2>
+
+<p>Think of a senior researcher (Planner) and a fast research assistant who scripts everything (Executor). The senior writes: "Find 2018–2023 EMNLP papers where the first author was at Dartmouth and the fourth at UPenn. Show me just titles + affiliations + URLs." The assistant doesn't copy-paste webpages into the meeting doc; they write short scripts to:</p>
+
+<ul>
+<li>Generate many query variants</li>
+<li>Fetch results in parallel</li>
+<li>Parse only the relevant fields</li>
+<li>Return a tiny table back to the senior</li>
+</ul>
+
+<p>The senior then decides the next move, based purely on evidence—not noise.</p>
+
+<h2>How BrowseMaster actually works</h2>
+
+<h3>1) Planner: long-horizon reasoning with confidence-guided replanning</h3>
+
+<ul>
+<li><strong>Role</strong>: interpret the task, set strategy, decompose into subtasks.</li>
+<li><strong>Interface</strong>: it wraps each subtask in <code><task>…</task></code> and later reads <code><result>…</result></code>.</li>
+<li><strong>Clean context</strong>: it never ingests raw web clutter, only distilled evidence from the executor.</li>
+<li><strong>Replanning</strong>: if its confidence in a final answer is low, it resets and refines the plan (prevents early, wrong convergence).</li>
+</ul>
+
+<h3>2) Executor: a programmatic browse worker in a stateful sandbox</h3>
+
+<ul>
+<li><strong>Role</strong>: do scalable search & parsing with code, not just tool-strings in plain English.</li>
+<li><strong>Execution model</strong>: the agent writes code inside <code><code>…</code></code>, which runs in a stateful, notebook-like sandbox. Functions and variables persist across steps.</li>
+<li><strong>Built-in primitives</strong> (the secret sauce):</li>
+</ul>
+<p>  - <code>generate_keywords(seed)</code>: blooms one seed into many search-ready variants (site filters, synonyms, etc.).</p>
+<p>  - <code>batch_search(keywords)</code>: runs parallel searches and returns structured previews.</p>
+<p>  - <code>check_condition(docs, condition)</code>: applies programmable filters over text batches to keep only the relevant slices.</p>
+<ul>
+<li><strong>Web tools</strong>:</li>
+</ul>
+<p>  - <code>web_search</code>: Google-based search with entity facts, result previews, and related queries.</p>
+<p>  - <code>web_parse</code>: content extraction with special handling for papers (HTML via ar5iv fallback to PDF), plus link discovery.</p>
+
+<p>Net effect: loops, parallelism, and selective printing—all inside one execution call. You get high-volume environment interaction without bloating the planner's context.</p>
+
+<h2>A minimalist mental model (pseudo-code)</h2>
+
+<pre><code class="language-python"># Planner loop (LLM-driven)
+while not done:
+    subtask = plan_next()
+    evidence = executor.run(subtask)  # returns distilled items, not raw pages
+    incorporate(evidence)
+    if final_candidate and confidence < threshold:
+        replan()  # reset strategy/context; avoid tunnel vision
+
+# Executor.run(subtask)
+seed = extract_seed(subtask)
+queries = generate_keywords(seed)
+pages = batch_search(queries)
+relevant = [p for p in pages if check_condition(p, subtask.criteria)]
+rich = []
+for r in relevant:
+    parsed = web_parse(r["link"], subtask.parse_goal)
+    if check_condition(parsed["content"], subtask.parse_goal):
+        rich.append(summarize(parsed))
+return compact(rich)</code></pre>
+
+<p>The key is what you return: short, structured snippets (tables, triples, key-value facts), not megabytes of HTML.</p>
+
+<h2>What did they actually build?</h2>
+
+<ul>
+<li>A stateful execution sandbox (think "Jupyter for agents"), so the executor can define helpers once and reuse them.</li>
+<li>Primitives that make common research patterns one-liners (keyword blooming, batch search, predicate filtering).</li>
+<li>Parsers robust enough to handle regular pages and papers (HTML or PDF fallback) and to surface just the relevant chunks.</li>
+<li>A planner that reasons only over structured outputs and has a confidence gate that triggers replanning.</li>
+</ul>
+
+<p>This architecture—plus generous search & token budgets—lets the agent interact a lot with the web (hundreds of operations under the hood) without drowning the reasoning loop.</p>
+
+<h2>Results (and why they're interesting)</h2>
+
+<ul>
+<li>On BrowseComp (an intentionally gnarly browsing benchmark), they hit ~30%—notably strong for open source.</li>
+<li>On BrowseComp-ZH, they report ~46.5%, beating several "deep research" baselines.</li>
+<li>Across other evals (xBench-DeepResearch, GAIA, WebWalkerQA), the theme holds: standalone LLMs are weak, but agent + programmatic tools lifts performance sharply.</li>
+</ul>
+
+<p>The more revealing plots are about scale:</p>
+
+<ul>
+<li><strong>More search calls → better accuracy.</strong> Under ~10 searches, you'll whiff hard on complex tasks.</li>
+<li><strong>More computation (tokens) → better accuracy.</strong> The planner breaks problems down; the executor grinds through tractable subproblems; the planner stitches results. Classic "spend compute to buy reasoning."</li>
+<li><strong>More tools per invocation</strong> with code-driven loops/threads, vs. one-tool-per-turn baselines.</li>
+</ul>
+
+<strong>Takeaway</strong>: The bottleneck for research agents isn't just the LLM. It's how they use the web and how they preserve a clean reasoning loop while scaling environment interaction.
+
+<h2>What you can copy into your own stack—today</h2>
+
+<ol>
+<li><strong>Separate "brain" and "hands."</strong> Run two models (or two roles of one model):</li>
+</ol>
+<p>   - Planner prompts focus on strategy and evidence integration.</p>
+<p>   - Executor prompts produce code that calls tools.</p>
+
+<ol>
+<li><strong>Keep the brain's context clean.</strong> The planner should never see raw HTML. Define a strict evidence schema (e.g., <code>{source, claim, snippet, URL, confidence}</code>) and enforce it.</li>
+</ol>
+
+<ol>
+<li><strong>Programmatic tools over plain prompts.</strong> Wrap search/parse into functions. Prefer batch ops and predicate filters over per-page free-form reading.</li>
+</ol>
+
+<ol>
+<li><strong>Confidence-gated replanning.</strong> Force the planner to assign a confidence (0–1). If it's low, reset the plan: try a different query family, domain filter, or pivot entity.</li>
+</ol>
+
+<ol>
+<li><strong>Budget-aware scaling.</strong> Track (a) search calls, (b) parsed pages, (c) planner tokens. Allocate budget dynamically: early, go wide; later, go deep.</li>
+</ol>
+
+<ol>
+<li><strong>Evidence verification pass.</strong> Before finalizing, run a quick re-parse of the winning sources to re-check key claims.</li>
+</ol>
+
+<p>Here's a sketch of an evidence schema and a tiny merge policy you can graft in:</p>
+
+<pre><code class="language-python">Evidence = TypedDict("Evidence", {
+    "source": str,  # domain or doc id
+    "url": str,
+    "claim": str,  # atomic proposition
+    "support": str,  # minimal quote/snippet
+    "confidence": float  # model-estimated, 0..1
+})
+
+def merge_evidence(items: list[Evidence]) -> list[Evidence]:
+    # Deduplicate by (claim, url); keep higher-confidence; sort by source diversity
+    dedup = {}
+    for e in items:
+        k = (e["claim"].strip().lower(), e["url"])
+        if k not in dedup or e["confidence"] > dedup[k]["confidence"]:
+            dedup[k] = e
+    return sorted(dedup.values(), 
+                 key=lambda x: (x["confidence"], domain(x["url"])), 
+                 reverse=True)</code></pre>
+
+<h2>Real-world implications</h2>
+
+<ul>
+<li><strong>Product & market research</strong>: parallelize source discovery, then show PMs a clean evidence board. Great for "what's changed in the last 30 days?" briefs.</li>
+<li><strong>Due diligence & compliance</strong>: enumerate entities, cross-check filings/press/news, keep an audit trail of citations.</li>
+<li><strong>SRE / incident response</strong>: scrape docs, issues, and runbooks; extract only the steps relevant to a failure signature.</li>
+<li><strong>OSINT / investigative work</strong>: cast wide (forums, local news, gov sites), filter for key predicates, keep provenance tight.</li>
+<li><strong>Scientific lit review</strong>: bloom queries, harvest abstracts, filter by methods/results predicates, and compile structured takeaways.</li>
+</ul>
+
+<p>In all of these, the Planner/Executor split makes it easier to prove why the agent concluded something.</p>
+
+<h2>Caveats & where this could break</h2>
+
+<ul>
+<li><strong>Anti-bot & layout fragility</strong>: Site parsing is brittle; headless browser + heuristics + retries are required in production.</li>
+<li><strong>Cost/latency</strong>: The winning curves spend generous search and token budgets. You'll want caching (by intent signature), warm pools, and rate-limiters.</li>
+<li><strong>Verification at scale</strong>: <code>check_condition</code> is only as reliable as the model behind it. For high-stakes claims, add lightweight, rule-based checks or retrieval of longer context windows on demand.</li>
+<li><strong>Benchmark comparability</strong>: Different subsets, API limits, and verifier choices can move the needle. Treat leaderboards as directional.</li>
+</ul>
+
+<h2>My take</h2>
+
+<p>BrowseMaster nails a timeless systems trick: decouple thinking from doing and let each side scale independently. The paper's real contribution is engineering taste: give the agent code-first tools, keep the reasoning loop structured and sparse, and embrace budgeted scale.</p>
+
+<p>If you're building a practical research agent in 2025, this pattern should be your default. The rest is ops: resilient parsing, smart caching, and a clear evidence contract between the actors.</p>
+
+<h2>What I'd try next</h2>
+
+<ul>
+<li><strong>Dynamic budgeter</strong>: learn to allocate search vs. parse vs. plan tokens per task type.</li>
+<li><strong>Site-specific skills</strong>: auto-learn parsers for frequent domains (SEC, arXiv, PubMed) and plug them in as specialized primitives.</li>
+<li><strong>Counterfactual search</strong>: once you have a candidate answer, deliberately search for contradictions before finalizing.</li>
+<li><strong>Self-calibrating confidence</strong>: train the planner's confidence to be well-calibrated using verifier feedback.</li>
+</ul>
+
+
+
+<strong>Citation:</strong> BrowseMaster: Enhancing Web Research Agents with Programmatic Browsing and Planner-Executor Architecture, arXiv:2508.09129v1 (2025).
+                </div>
+            </article>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; Daniel Rousseau.</p>
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</body>
+</html>

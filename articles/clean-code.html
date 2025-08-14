@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Getting Started with Clean Code - AI Research Digest</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1 class="site-title"><a href="../index.html">AI Research Digest</a></h1>
+                <p class="site-description">In-depth explanations of new AI concepts, tools, and research, with a focus on practical understanding.</p>
+            </div>
+            <nav class="nav">
+                <a href="../index.html" class="nav-link">← Back to Home</a>
+                <a href="../about.html" class="nav-link">About</a>
+            </nav>
+        </header>
+
+        <main class="main">
+            <article class="article">
+                <header class="article-header">
+                    <div class="article-meta">
+                        <time class="article-date">August 13, 2025</time>
+                        <span class="article-category">Clean Code</span>
+                    </div>
+                    <h1 class="article-title">Getting Started with Clean Code</h1>
+                </header>
+                
+                <div class="article-content">
+                    <p class="lead">Clean code is not just about making your code work; it's about making it readable, maintainable, and elegant. Here are some fundamental principles that every developer should follow.</p>
+
+<h2>1. Use Meaningful Names</h2>
+
+<p>Variable and function names should clearly express their purpose. This is one of the most important aspects of clean code because it makes your code self-documenting.</p>
+
+<p>Instead of:</p>
+<pre><code class="language-javascript">const d = new Date();
+const u = users.filter(x => x.active);
+const temp = calculateTotal(items);</code></pre>
+
+<p>Use:</p>
+<pre><code class="language-javascript">const currentDate = new Date();
+const activeUsers = users.filter(user => user.isActive);
+const totalPrice = calculateTotal(cartItems);</code></pre>
+
+<h2>2. Keep Functions Small</h2>
+
+<p>Functions should do one thing and do it well. This principle, known as the Single Responsibility Principle, makes your code easier to test, debug, and understand.</p>
+
+<p>A function should ideally fit on your screen without scrolling. If your function is longer than 20 lines, consider breaking it down into smaller, more focused functions.</p>
+
+<pre><code class="language-javascript">// Good: Small, focused function
+function validateEmail(email) {
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    return emailRegex.test(email);
+}
+
+function sendWelcomeEmail(user) {
+    if (!validateEmail(user.email)) {
+        throw new Error('Invalid email address');
+    }
+    
+    return emailService.send({
+        to: user.email,
+        template: 'welcome',
+        data: { name: user.name }
+    });
+}</code></pre>
+
+<h2>3. Write Self-Documenting Code</h2>
+
+<p>Good code should be readable without extensive comments. When comments are necessary, they should explain <em>why</em> something is done, not <em>what</em> is being done.</p>
+
+<pre><code class="language-javascript">// Bad: Comment explains what the code does
+// Increment i by 1
+i++;
+
+// Good: Comment explains why
+// Retry delay increases exponentially to prevent overwhelming the server
+const retryDelay = Math.pow(2, attemptCount) * 1000;</code></pre>
+
+<h2>4. Use Consistent Formatting</h2>
+
+<p>Consistent code formatting makes your codebase look professional and makes it easier for team members to read and understand each other's code.</p>
+
+<p>Use tools like Prettier or ESLint to automatically format your code and enforce consistent style across your project.</p>
+
+<h2>Conclusion</h2>
+
+<p>Writing clean code is a skill that takes time to develop, but the benefits are immense. Clean code is easier to debug, extend, and maintain. It reduces the cognitive load on developers and makes collaboration more effective.</p>
+
+<p>Start by focusing on one principle at a time. Practice writing meaningful names, then work on keeping your functions small. Over time, these practices will become second nature.</p>
+                </div>
+            </article>
+        </main>
+
+        <footer class="footer">
+            <p>&copy; Daniel Rousseau.</p>
+        </footer>
+    </div>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+</body>
+</html>
